@@ -1,3 +1,4 @@
+{%- from '_ins_macros.html' import money, smoney with context -%}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -851,6 +852,7 @@
     </style>
 
 <script src="{{ url_for('static', filename='theme.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='insights.css') }}">
 </head>
 
 
@@ -1158,6 +1160,12 @@
                 </div>
 
 
+                {% if pattern_alerts %}
+                <div class="ins-panel" style="margin-top:0">
+                    <div class="ins-title">{{ t('pattern_changes_title') }}</div>
+                    <ul class="ins-list">{% for a in pattern_alerts %}<li>{{ a }}</li>{% endfor %}</ul>
+                </div>
+                {% endif %}
                 {% if anomalies %}
 
                     <div class="anomaly-summary">
@@ -1193,6 +1201,12 @@
                                 </div>
 
                                 {% endif %}
+                                {% if anomaly.why %}
+                                <div class="ins-why"><strong>{{ t('why_flagged') }}</strong>
+                                    <ul>{% for line in anomaly.why %}<li>{{ line }}</li>{% endfor %}</ul>
+                                </div>
+                                {% endif %}
+                            
 
                             </div>
 

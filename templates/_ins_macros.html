@@ -1,0 +1,6 @@
+{% macro money(v) -%}
+{%- set x = (v or 0) | conv -%}{{ '-' if x < 0 else '' }}{{ currency_symbol }}{{ '%.2f' | format(x | abs) }}
+{%- endmacro %}
+{% macro smoney(v) -%}
+{%- set x = (v or 0) | conv -%}{{ '+' if x > 0 else ('-' if x < 0 else '') }}{{ currency_symbol }}{{ '%.2f' | format(x | abs) }}
+{%- endmacro %}

@@ -1,3 +1,4 @@
+{%- from '_ins_macros.html' import money, smoney with context -%}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -790,6 +791,7 @@
     </style>
 
 <script src="{{ url_for('static', filename='theme.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='insights.css') }}">
 </head>
 
 
@@ -1064,6 +1066,31 @@
             </div>
 
 
+
+            {% if dq %}
+            <div class="ins-panel">
+                <div class="ins-title">{{ t('dq_title') }}</div>
+                <div class="ins-sub">{{ t('dq_sub') }}</div>
+                <div class="ins-grid">
+                    <div class="ins-stat"><span>{{ t('dq_score') }}</span><b><span class="ins-badge {{ dq.grade }}">{{ dq.score }}/100</span></b></div>
+                    <div class="ins-stat"><span>{{ t('dq_forecast_confidence') }}</span><b>{{ t('dq_conf_' ~ dq.confidence) }}</b></div>
+                    {% if dq.has_data %}
+                    <div class="ins-stat"><span>{{ t('dq_completeness') }}</span><b>{{ dq.completeness_pct }}%</b><small>{{ dq.recorded_days }} / {{ dq.window_days }}</small></div>
+                    <div class="ins-stat"><span>{{ t('dq_missing_days') }}</span><b>{{ dq.missing_days }}</b></div>
+                    <div class="ins-stat"><span>{{ t('dq_duplicates') }}</span><b>{{ dq.duplicate_entries }}</b></div>
+                    {% endif %}
+                </div>
+                <ul class="ins-list">{% for line in dq.limit_texts %}<li>{{ line }}</li>{% endfor %}</ul>
+                {% if dq.has_data and dq.gaps %}
+                <h4>{{ t('dq_gap_title') }}</h4>
+                <ul class="ins-list">{% for g in dq.gaps %}<li>{{ tf('dq_gap_range', start=g.start, end=g.end, days=g.days) }}</li>{% endfor %}</ul>
+                {% endif %}
+                {% if dq.has_data and dq.duplicate_groups %}
+                <h4>{{ t('dq_dup_title') }}</h4>
+                <ul class="ins-list">{% for g in dq.duplicate_groups %}<li>{{ tf('dq_dup_item', count=g.count, date=g.date, category=g.category) }}{% if g.description %} &middot; {{ g.description }}{% endif %}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+            {% endif %}
 
             <!-- =========================
                  BACK

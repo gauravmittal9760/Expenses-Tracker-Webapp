@@ -1,3 +1,4 @@
+{%- from '_ins_macros.html' import money, smoney with context -%}
 <!DOCTYPE html>
 
 <html>
@@ -463,6 +464,7 @@ input:-webkit-autofill:active {
 </style>
 
 <script src="{{ url_for('static', filename='theme.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='insights.css') }}">
 </head>
 
 <body>
@@ -660,7 +662,46 @@ input:-webkit-autofill:active {
 
         </div>
 
-        <div class="text-center mt-5">
+        {% if change %}
+    <div class="ins-panel">
+        <div class="ins-title">{{ t('change_explainer_title') }}</div>
+        <div class="ins-sub">{{ t('change_explainer_sub') }}</div>
+        <p class="ins-headline ins-{{ change.direction }}">{{ change.summary }}</p>
+        {% if change.driver %}<p class="ins-note">{{ change.driver }}</p>{% endif %}
+        {% if change.comparable %}
+        <div class="ins-grid">
+            <div class="ins-stat"><span>{{ t('change_this_period') }}</span><b>{{ money(change.current_total) }}</b></div>
+            <div class="ins-stat"><span>{{ t('change_last_period') }}</span><b>{{ money(change.previous_total) }}</b></div>
+            <div class="ins-stat"><span>{{ t('change_difference') }}</span><b class="ins-{{ change.direction }}">{{ smoney(change.delta) }}</b></div>
+        </div>
+        <h4>{{ t('change_by_category') }}</h4>
+        <div class="ins-scroll"><table class="ins-table">
+            <tr><th>{{ t('category') }}</th><th class="num">{{ t('change_last_period') }}</th><th class="num">{{ t('change_this_period') }}</th><th class="num">{{ t('change_difference') }}</th></tr>
+            {% for c in change.categories %}
+            <tr><td>{{ c.category }}</td><td class="num">{{ money(c.previous) }}</td><td class="num">{{ money(c.current) }}</td>
+                <td class="num {{ 'ins-up' if c.delta > 0 else ('ins-down' if c.delta < 0 else '') }}">{{ smoney(c.delta) }}</td></tr>
+            {% endfor %}
+        </table></div>
+        <h4>{{ t('change_by_week') }}</h4>
+        <div class="ins-scroll"><table class="ins-table">
+            {% for w in change.weeks %}
+            <tr><td>{{ tf('change_week', n=w.week) }}</td><td class="num">{{ money(w.previous) }}</td><td class="num">{{ money(w.current) }}</td>
+                <td class="num {{ 'ins-up' if w.delta > 0 else ('ins-down' if w.delta < 0 else '') }}">{{ smoney(w.delta) }}</td></tr>
+            {% endfor %}
+        </table></div>
+        {% if change.top_transactions %}
+        <h4>{{ t('change_top_tx') }}</h4>
+        <ul class="ins-list">
+            {% for x in change.top_transactions %}
+            <li>{{ x.date }} &middot; {{ x.category }}{% if x.description %} &middot; {{ x.description }}{% endif %} &mdash; <b>{{ money(x.amount) }}</b></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-5">
 
             <a
                 href="/analytics_menu"

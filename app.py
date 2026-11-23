@@ -46,6 +46,12 @@ india_time = pytz.timezone("Asia/Kolkata")
 
 print("NEW APP RUNNING")
 
+from insights_engine import (
+    explain_anomalies, category_month_alerts, spending_change, data_quality,
+    what_if, build_calendar, safe_to_spend, monthly_spend_estimate,
+    average_daily_spend, COMMITMENT_KINDS
+)
+
 app = Flask(__name__)
 
 UPLOAD_FOLDER = "static/uploads"
@@ -614,6 +620,131 @@ def t(key):
     return entry.get(lang) or entry.get("en") or key
 
 
+# =========================================================
+# SMART INSIGHTS (explainable analytics) -- logic lives in insights_engine.py
+# =========================================================
+# The engine returns reason CODES + numbers; these helpers turn them into
+# sentences in the user's language (translation keys with {placeholders}).
+
+def tf(key, **kwargs):
+    """t(key) with {placeholders} filled in; never raises."""
+    text = t(key)
+    try:
+        return text.format(**kwargs)
+    except Exception:
+        return text
+
+
+def fmt_money(base_amount):
+    """Base-currency (INR) amount -> text in the user's currency."""
+    cur, _ = get_current_user_settings()
+    value = convert_from_base(base_amount or 0, cur)
+    return f"{CURRENCY_SYMBOLS.get(cur, '')}{value:,.2f}"
+
+
+def _eng_expenses(expenses):
+    rows = []
+    for e in expenses:
+        if e.date is None:
+            continue
+        rows.append({"id": e.id, "category": e.category or "Other",
+                     "amount": float(e.amount or 0), "date": e.date,
+                     "description": e.description or ""})
+    return rows
+
+
+def _localize_reasons(reasons):
+    """[{code, params}] -> sentences. Params named m_xxx are money values."""
+    texts = []
+    for r in reasons:
+        params = {}
+        for k, v in r["params"].items():
+            if k.startswith("m_"):
+                params[k[2:]] = fmt_money(v)
+            else:
+                params[k] = v
+        texts.append(tf(r["code"], **params))
+    return texts
+
+
+def _build_change_view(expenses):
+    ch = spending_change(_eng_expenses(expenses), ist_now().date())
+    if not ch["has_data"]:
+        return None
+    if not ch["comparable"]:
+        ch["summary"] = t("change_no_previous")
+    else:
+        key = {"up": "change_up_summary", "down": "change_down_summary",
+               "flat": "change_flat_summary"}[ch["direction"]]
+        ch["summary"] = tf(key, pct=abs(round(ch["pct"])), delta=fmt_money(abs(ch["delta"])))
+    ch["driver"] = None
+    if (ch["comparable"] and ch["direction"] != "flat" and ch["lead_category"]
+            and ch["lead_share"] is not None):
+        ch["driver"] = tf("change_driver", category=ch["lead_category"],
+                          share=abs(round(ch["lead_share"])))
+    return ch
+
+
+def _build_quality_view(expenses):
+    q = data_quality(_eng_expenses(expenses), ist_now().date())
+    q["limit_texts"] = _localize_reasons(q["limitations"])
+    return q
+
+
+def _safe_change_view(expenses):
+    try:
+        return _build_change_view(expenses)
+    except Exception as e:
+        print("CHANGE EXPLAINER ERROR:", e)
+        return None
+
+
+def _safe_quality_view(expenses):
+    try:
+        return _build_quality_view(expenses)
+    except Exception as e:
+        print("DATA QUALITY ERROR:", e)
+        return None
+
+
+def _build_whatif_view(goals):
+    """What-if simulator from ?cut=&extra=&delay=&income=&horizon= (amounts
+    are typed in the user's display currency)."""
+    user = User.query.get(session["user_id"])
+    cur, _ = get_current_user_settings()
+    eng = _eng_expenses(Expense.query.filter_by(user_id=user.id).all())
+    today = ist_now().date()
+    balance = float(user.income or 0) - sum(e["amount"] for e in eng)
+
+    def num(name):
+        try:
+            return max(float((request.args.get(name) or "").strip() or 0), 0.0)
+        except ValueError:
+            return 0.0
+
+    def whole(name, default):
+        try:
+            return int((request.args.get(name) or "").strip() or default)
+        except ValueError:
+            return default
+
+    if (request.args.get("income") or "").strip():
+        monthly_income = convert_to_base(num("income"), cur)
+    else:
+        monthly_income = float(sum(
+            x.amount for x in Commitment.query.filter_by(
+                user_id=user.id, active=True, kind="income").all()))
+
+    result = what_if(
+        balance, monthly_income, monthly_spend_estimate(eng, today),
+        [{"name": g.goal_name or "", "target": float(g.goal_amount or 0),
+          "saved": float(g.saved_amount or 0)} for g in goals],
+        cut=convert_to_base(num("cut"), cur), extra=convert_to_base(num("extra"), cur),
+        delay=whole("delay", 0), horizon=whole("horizon", 6))
+    result["warn_texts"] = [t(k) for k in result["warnings"]]
+    return result
+
+
 @app.context_processor
 def inject_currency_and_language():
     """Makes `currency_symbol`, `currency_code` and `t()` available in
@@ -625,6 +756,7 @@ def inject_currency_and_language():
         "currency_code": currency_code,
         "current_language": lang_code,
         "t": t,
+        "tf": tf,
     }
 
 
@@ -2891,6 +3023,7 @@ def expense_statistics():
     return render_template(
 
         "expense_statistics.html",
+        change=_safe_change_view(expenses),
 
         total_expense=total_expense,
 
@@ -2972,6 +3105,7 @@ def expense_predictions():
 
     return render_template(
         "expense_predictions.html",
+        dq=_safe_quality_view(expenses),
         average=round(average, 2),
         prediction=round(prediction, 2),
         trend=trend,
@@ -3093,6 +3227,20 @@ def ai_insights():
         []
     )
 
+    # ---- explainable anomalies: WHY each expense was flagged ----
+    pattern_alerts = []
+    try:
+        eng_rows = _eng_expenses(expenses)
+        explained = explain_anomalies(
+            eng_rows, flagged_ids={a.get("id") for a in anomalies})
+        for a in anomalies:
+            item = explained.get(a.get("id"))
+            a["why"] = _localize_reasons(item["reasons"]) if item else []
+        pattern_alerts = _localize_reasons(
+            category_month_alerts(eng_rows, ist_now().date()))
+    except Exception as e:
+        print("ANOMALY EXPLAIN ERROR:", e)
+
     # ------------------------------------------
     # AI recommendation layer
     # ------------------------------------------
@@ -3117,6 +3265,7 @@ def ai_insights():
 
     return render_template(
         "ai_insights.html",
+        pattern_alerts=pattern_alerts,
 
         total_expense=round(
             total_expense,
@@ -3482,6 +3631,112 @@ class SavingsGoal(db.Model):
         default=0
     )
 
+# =========================================================
+# FINANCIAL COMMITMENTS CALENDAR (rent, bills, EMI, subscriptions, income)
+# =========================================================
+COMMITMENT_KIND_KEYS = {k: "commit_kind_" + k for k in COMMITMENT_KINDS}
+
+
+class Commitment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"),
+        nullable=False, index=True)
+    title = db.Column(db.String(120), nullable=False)
+    kind = db.Column(db.String(20), nullable=False)
+    amount = db.Column(db.Float, nullable=False)       # stored in INR like every amount
+    day_of_month = db.Column(db.Integer, nullable=False)
+    active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(ISTDateTime(), default=ist_now)
+
+
+try:
+    with app.app_context():
+        Commitment.__table__.create(bind=db.engine, checkfirst=True)
+except Exception as _e:
+    print("Commitment table check failed:", _e)
+
+
+@app.route("/commitments")
+@login_required
+def commitments():
+    user = User.query.get(session["user_id"])
+    today = ist_now().date()
+    try:
+        year = int(request.args.get("y", today.year))
+        month = int(request.args.get("m", today.month))
+    except ValueError:
+        year, month = today.year, today.month
+    if not (1 <= month <= 12) or not (today.year - 1 <= year <= today.year + 2):
+        year, month = today.year, today.month
+
+    rows = Commitment.query.filter_by(user_id=user.id).order_by(
+        Commitment.day_of_month.asc(), Commitment.id.asc()).all()
+    items = [{"id": r.id, "title": r.title, "kind": r.kind, "amount": float(r.amount),
+              "day": r.day_of_month, "active": bool(r.active)} for r in rows]
+
+    eng = _eng_expenses(Expense.query.filter_by(user_id=user.id).all())
+    balance = float(user.income or 0) - sum(e["amount"] for e in eng)
+    daily = average_daily_spend(eng, today)
+
+    cal = build_calendar(items, balance, year, month, today, daily)
+    safe = safe_to_spend(items, balance, today, daily)
+    prev_y, prev_m = (year - 1, 12) if month == 1 else (year, month - 1)
+    next_y, next_m = (year + 1, 1) if month == 12 else (year, month + 1)
+
+    return render_template(
+        "commitments.html",
+        items=items, cal=cal, safe=safe, balance=balance, daily=daily,
+        kinds=[(k, COMMITMENT_KIND_KEYS[k]) for k in COMMITMENT_KINDS],
+        kind_keys=COMMITMENT_KIND_KEYS,
+        prev=(prev_y, prev_m), nxt=(next_y, next_m)
+    )
+
+
+@app.route("/commitments/add", methods=["POST"])
+@login_required
+def add_commitment():
+    title = (request.form.get("title") or "").strip()[:120]
+    kind = request.form.get("kind")
+    try:
+        amount = float(request.form.get("amount") or 0)
+        day = int(request.form.get("day") or 0)
+    except ValueError:
+        amount, day = 0, 0
+    if (not title or kind not in COMMITMENT_KINDS or not (0 < amount < 1e12)
+            or not (1 <= day <= 31)):
+        flash(t("commit_invalid"), "danger")
+        return redirect("/commitments")
+    cur, _ = get_current_user_settings()
+    db.session.add(Commitment(
+        user_id=session["user_id"], title=title, kind=kind,
+        amount=convert_to_base(amount, cur), day_of_month=day))
+    db.session.commit()
+    flash(t("commit_added"), "success")
+    return redirect("/commitments")
+
+
+@app.route("/commitments/toggle/<int:cid>", methods=["POST"])
+@login_required
+def toggle_commitment(cid):
+    row = Commitment.query.filter_by(id=cid, user_id=session["user_id"]).first()
+    if row:
+        row.active = not row.active
+        db.session.commit()
+    return redirect("/commitments")
+
+
+@app.route("/commitments/delete/<int:cid>", methods=["POST"])
+@login_required
+def delete_commitment(cid):
+    row = Commitment.query.filter_by(id=cid, user_id=session["user_id"]).first()
+    if row:
+        db.session.delete(row)
+        db.session.commit()
+        flash(t("commit_deleted"), "success")
+    return redirect("/commitments")
+
+
 @app.route("/savings_goal", methods=["GET", "POST"])
 def savings_goal():
 
@@ -3527,11 +3782,16 @@ def savings_goal():
         user_id=session["user_id"]
     ).all()
 
+    whatif = None
+    if request.args.get("whatif"):
+        try:
+            whatif = _build_whatif_view(goals)
+        except Exception as e:
+            print("WHAT-IF ERROR:", e)
     return render_template(
-
         "savings_goal.html",
-
-        goals=goals
+        goals=goals,
+        whatif=whatif
     )
 
 @app.route("/edit_goal/<int:id>", methods=["GET", "POST"])
@@ -4866,6 +5126,9 @@ def factory_reset():
     SavingsGoal.query.filter_by(
         user_id=user_id
     ).delete()
+    Commitment.query.filter_by(
+        user_id=user_id
+    ).delete()
 
 
     activity = UserActivityLog(
@@ -4915,6 +5178,9 @@ def delete_account():
     ).delete()
 
     SavingsGoal.query.filter_by(
+        user_id=user.id
+    ).delete()
+    Commitment.query.filter_by(
         user_id=user.id
     ).delete()
 
@@ -5178,10 +5444,9 @@ def delete_user(user_id):
 
     if user:
 
-        Expense.query.filter_by(
-            user_id=user.id
-        ).delete()
-
+        Expense.query.filter_by(user_id=user.id).delete()
+        SavingsGoal.query.filter_by(user_id=user.id).delete()
+        Commitment.query.filter_by(user_id=user.id).delete()
         db.session.delete(user)
 
         db.session.commit()
@@ -5909,7 +6174,8 @@ def reset_entire_app():
             cloudinary_urls_to_delete.append(reset_user.profile_pic)
 
     Expense.query.delete()
-
+    SavingsGoal.query.delete()
+    Commitment.query.delete()
     User.query.delete()
 
     db.session.commit()

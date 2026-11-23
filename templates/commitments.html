@@ -1,0 +1,508 @@
+{%- from '_ins_macros.html' import money, smoney with context -%}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ t('commitments_calendar') }}
+    </title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <style>
+
+        * {
+
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+
+        }
+
+        body {
+
+            background:
+                radial-gradient(circle at top left, #1d4ed8 0%, transparent 25%),
+                radial-gradient(circle at bottom right, #16a34a 0%, transparent 25%),
+                #0f172a;
+
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+            font-family: "Segoe UI", sans-serif;
+
+        }
+
+        .glass-card {
+
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 28px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+
+        }
+
+        .page-title {
+
+            font-size: 42px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 10px;
+
+            background: linear-gradient(
+                90deg,
+                #ffffff,
+                #93c5fd,
+                #86efac
+            );
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+        }
+
+        .page-subtitle {
+
+            text-align: center;
+            color: #cbd5e1;
+            margin-bottom: 40px;
+            font-size: 17px;
+
+        }
+
+        .form-control {
+
+            background: rgba(255,255,255,0.07) !important;
+            border: 1px solid rgba(255,255,255,0.15) !important;
+            color: white !important;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 15px;
+
+        }
+
+        .form-control:focus {
+
+            background: rgba(255,255,255,0.10) !important;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 20px rgba(56,189,248,0.35);
+
+        }
+
+        .form-control::placeholder {
+
+            color: #cbd5e1;
+
+        }
+
+        .save-btn {
+
+            border: none;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            color: white;
+
+            background: linear-gradient(
+                135deg,
+                #f59e0b,
+                #f97316
+            );
+
+            transition: 0.3s ease;
+
+        }
+
+        .save-btn:hover {
+
+            transform: translateY(-3px) scale(1.01);
+
+            box-shadow: 0 10px 25px rgba(249,115,22,0.45);
+
+        }
+
+        .goal-card {
+
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 22px;
+            overflow: hidden;
+            position: relative;
+            transition: 0.35s ease;
+
+        }
+
+        .goal-card:hover {
+
+            transform: translateY(-6px);
+
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+
+        }
+
+        .goal-header {
+
+            background: linear-gradient(
+                135deg,
+                rgba(59,130,246,0.25),
+                rgba(16,185,129,0.25)
+            );
+
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+
+        }
+
+        .goal-title {
+
+            font-size: 24px;
+            font-weight: 700;
+
+        }
+
+        .goal-info {
+
+            color: #e2e8f0;
+            font-size: 15px;
+            margin-bottom: 8px;
+
+        }
+
+        .goal-info strong {
+
+            color: #ffffff;
+
+        }
+
+        .progress {
+
+            height: 24px;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.10);
+            overflow: hidden;
+
+        }
+
+        .progress-bar {
+
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 30px;
+
+            background: linear-gradient(
+                90deg,
+                #22c55e,
+                #06b6d4
+            );
+
+        }
+
+        .goal-body {
+
+            padding: 22px;
+
+        }
+
+        .action-btn {
+
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 14px;
+            transition: 0.3s ease;
+
+        }
+
+        .btn-edit {
+
+            background: linear-gradient(
+                135deg,
+                #3b82f6,
+                #2563eb
+            );
+
+            border: none;
+            color: white;
+
+        }
+
+        .btn-edit:hover {
+
+            transform: scale(1.03);
+
+            box-shadow: 0 8px 18px rgba(37,99,235,0.35);
+
+        }
+
+        .btn-delete {
+
+            background: linear-gradient(
+                135deg,
+                #ef4444,
+                #dc2626
+            );
+
+            border: none;
+            color: white;
+
+        }
+
+        .btn-delete:hover {
+
+            transform: scale(1.03);
+
+            box-shadow: 0 8px 18px rgba(220,38,38,0.35);
+
+        }
+
+        .back-btn {
+
+            border-radius: 14px;
+            padding: 14px;
+            font-weight: 700;
+            font-size: 16px;
+
+            background: linear-gradient(
+                135deg,
+                #facc15,
+                #f59e0b
+            );
+
+            border: none;
+            color: black;
+
+            transition: 0.3s ease;
+
+        }
+
+        .back-btn:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 10px 20px rgba(250,204,21,0.35);
+
+        }
+
+        .divider {
+
+            border-color: rgba(255,255,255,0.15);
+            margin: 40px 0;
+
+        }
+
+        .floating-glow {
+
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            background: rgba(59,130,246,0.18);
+            filter: blur(120px);
+            border-radius: 50%;
+            top: -70px;
+            right: -70px;
+            z-index: -1;
+
+        }
+
+        .floating-glow-2 {
+
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            background: rgba(34,197,94,0.15);
+            filter: blur(120px);
+            border-radius: 50%;
+            bottom: -80px;
+            left: -80px;
+            z-index: -1;
+
+        }
+
+        @media(max-width: 768px) {
+
+            .page-title {
+
+                font-size: 30px;
+
+            }
+
+            .goal-title {
+
+                font-size: 20px;
+
+            }
+
+        }
+
+        /* FIX AUTOFILL WHITE BACKGROUND ISSUE */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0px 1000px #111827 inset !important;
+    -webkit-text-fill-color: white !important;
+    caret-color: white;
+    transition: background-color 9999s ease-in-out 0s;
+}
+
+    </style>
+
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='insights.css') }}">
+</head>
+
+<body>
+<div class="floating-glow"></div>
+<div class="floating-glow-2"></div>
+<div class="container py-5">
+    <div class="glass-card p-4 p-md-5">
+
+        <h1 class="page-title">{{ t('commitments_calendar') }}</h1>
+        <p class="page-subtitle">{{ t('commitments_calendar_sub') }}</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- SAFE TO SPEND -->
+        <div class="ins-panel">
+            <div class="ins-title">{{ t('safe_to_spend_title') }}</div>
+            <div class="ins-sub">{{ t('safe_to_spend_sub') }}</div>
+            <p class="ins-note">{{ t('commit_current_balance') }}: <b>{{ money(balance) }}</b> &middot; {{ t('commit_usual_spend') }}: <b>{{ money(daily) }}</b></p>
+            <div class="ins-grid">
+                {% for h in safe.horizons %}
+                <div class="ins-stat">
+                    <span>{{ tf('safe_next_days', n=h.days) }}</span>
+                    <b class="{{ 'ins-bad' if h.short else '' }}">{{ money(h.safe) }}</b>
+                    <small>{{ t('safe_commit_out') }}: {{ money(h.outflow) }} &middot; {{ t('safe_commit_in') }}: {{ money(h.inflow) }}</small>
+                    <small>&asymp; {{ money(h.per_day) }} {{ t('safe_per_day') }}</small>
+                    {% if h.short %}<small class="ins-bad">{{ tf('safe_short', amount=money(-h.free)) }}</small>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ADD + LIST -->
+        <div class="ins-panel">
+            <div class="ins-title">{{ t('commit_add_title') }}</div>
+            <form method="POST" action="/commitments/add" class="ins-form">
+                {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                <div class="field" style="flex:2 1 200px"><input class="ins-input" type="text" name="title" maxlength="120" required placeholder="{{ t('commit_name_ph') }}"></div>
+                <div class="field"><select class="ins-input" name="kind">{% for k, key in kinds %}<option value="{{ k }}">{{ t(key) }}</option>{% endfor %}</select></div>
+                <div class="field"><input class="ins-input" type="number" name="amount" step="0.01" min="0.01" required placeholder="{{ t('amount') }} ({{ currency_symbol }})"></div>
+                <div class="field"><input class="ins-input" type="number" name="day" min="1" max="31" required placeholder="{{ t('commit_day_ph') }}"></div>
+                <div><button class="ins-btn" type="submit">{{ t('commit_add') }}</button></div>
+            </form>
+
+            <h4>{{ t('commit_list_title') }}</h4>
+            {% if items %}
+            <div class="ins-scroll"><table class="ins-table">
+                <tr><th>{{ t('commit_col_name') }}</th><th>{{ t('commit_col_type') }}</th><th class="num">{{ t('amount') }}</th><th class="num">{{ t('commit_col_day') }}</th><th></th></tr>
+                {% for c in items %}
+                <tr style="{{ '' if c.active else 'opacity:.5' }}">
+                    <td>{{ c.title }}</td>
+                    <td>{{ t(kind_keys[c.kind]) }}</td>
+                    <td class="num {{ 'ins-down' if c.kind == 'income' else '' }}">{{ money(c.amount) }}</td>
+                    <td class="num">{{ c.day }}</td>
+                    <td class="num">
+                        <form method="POST" action="/commitments/toggle/{{ c.id }}" style="display:inline">{% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}<button class="ins-btn small muted" type="submit">{{ t('commit_resume') if not c.active else t('commit_pause') }}</button></form>
+                        <form method="POST" action="/commitments/delete/{{ c.id }}" style="display:inline" onsubmit="return confirm('{{ t('delete') }}?')">{% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}<button class="ins-btn small danger" type="submit">{{ t('delete') }}</button></form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table></div>
+            {% else %}
+            <p class="ins-note">{{ t('commit_none') }}</p>
+            {% endif %}
+        </div>
+
+        <!-- CALENDAR -->
+        <div class="ins-panel">
+            <div class="ins-nav">
+                <a href="/commitments?y={{ prev[0] }}&m={{ prev[1] }}">&laquo; {{ t('cal_prev') }}</a>
+                <div class="ins-title" id="monthLabel" data-y="{{ cal.year }}" data-m="{{ cal.month }}">{{ cal.month }}/{{ cal.year }}</div>
+                <a href="/commitments?y={{ nxt[0] }}&m={{ nxt[1] }}">{{ t('cal_next') }} &raquo;</a>
+            </div>
+
+            <div class="ins-grid">
+                <div class="ins-stat"><span>{{ t('cal_income') }}</span><b class="ins-down">{{ money(cal.income_total) }}</b></div>
+                <div class="ins-stat"><span>{{ t('cal_outflow') }}</span><b class="ins-up">{{ money(cal.outflow_total) }}</b></div>
+                <div class="ins-stat"><span>{{ t('cal_net') }}</span><b>{{ smoney(cal.net) }}</b></div>
+                {% if cal.end_balance_commit is not none %}
+                <div class="ins-stat"><span>{{ t('cal_end_commit') }}</span><b class="{{ 'ins-bad' if cal.end_balance_commit < 0 else '' }}">{{ money(cal.end_balance_commit) }}</b></div>
+                <div class="ins-stat"><span>{{ t('cal_end_spend') }}</span><b class="{{ 'ins-bad' if cal.end_balance_spend < 0 else '' }}">{{ money(cal.end_balance_spend) }}</b></div>
+                {% endif %}
+            </div>
+            {% if cal.short_days %}<p class="ins-bad">{{ t('cal_short_days') }}: {{ cal.short_days | join(', ') }}</p>{% endif %}
+            {% if cal.tight_days %}<p class="ins-warn">{{ t('cal_tight_days') }}: {{ cal.tight_days | join(', ') }}</p>{% endif %}
+
+            <div class="ins-scroll"><table class="ins-cal">
+                <tr>{% for i in range(7) %}<th class="wd" data-wd="{{ i }}"></th>{% endfor %}</tr>
+                {% for week in cal.weeks %}
+                <tr>
+                    {% for cell in week %}
+                    {% if cell %}
+                    <td class="{{ cell.status or '' }}{{ ' today' if cell.is_today else '' }}{{ ' past' if cell.is_past else '' }}">
+                        <span class="dnum">{{ cell.day }}</span>
+                        {% for e in cell.events %}<span class="ev {{ 'in' if e.amount > 0 else 'out' }}" title="{{ e.title }}">{{ e.title }} {{ smoney(e.amount) }}</span>{% endfor %}
+                        {% if cell.balance is not none %}<span class="bal">{{ money(cell.balance) }}</span>{% endif %}
+                    </td>
+                    {% else %}<td class="empty"></td>{% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </table></div>
+
+            <div class="ins-legend">
+                <span><i style="background:rgba(0,0,0,.4)"></i>{{ t('cal_legend_ok') }}</span>
+                <span><i style="background:#eab308"></i>{{ t('cal_legend_tight') }}</span>
+                <span><i style="background:#ef4444"></i>{{ t('cal_legend_short') }}</span>
+            </div>
+            <p class="ins-note">{{ t('cal_note') }}</p>
+        </div>
+
+        <a href="/money_budget" class="btn back-btn w-100 mt-3">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            {{ t('back') }}
+        </a>
+    </div>
+</div>
+
+<script>
+(function () {
+    var lang = "{{ current_language|default('en') }}";
+    function fmt(opts, y, m, d) {
+        try { return new Date(y, m, d).toLocaleString(lang, opts); } catch (e) { return null; }
+    }
+    var ml = document.getElementById("monthLabel");
+    if (ml) {
+        var s = fmt({month: "long", year: "numeric"}, +ml.dataset.y, +ml.dataset.m - 1, 1);
+        if (s) ml.textContent = s;
+    }
+    document.querySelectorAll("th.wd").forEach(function (th) {
+        var s = fmt({weekday: "short"}, 2023, 0, 1 + (+th.dataset.wd));   // 1 Jan 2023 was a Sunday
+        if (s) th.textContent = s;
+    });
+})();
+</script>
+</body>
+</html>

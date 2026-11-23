@@ -1,3 +1,4 @@
+{%- from '_ins_macros.html' import money, smoney with context -%}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -364,6 +365,7 @@ input:-webkit-autofill:active {
     </style>
 
 <script src="{{ url_for('static', filename='theme.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='insights.css') }}">
 </head>
 
 <body>
@@ -541,6 +543,40 @@ input:-webkit-autofill:active {
 
             {% endfor %}
 
+        </div>
+
+        <!-- WHAT-IF SIMULATOR -->
+        <div class="ins-panel" id="whatif">
+            <div class="ins-title">{{ t('whatif_title') }}</div>
+            <div class="ins-sub">{{ t('whatif_sub') }}</div>
+            <form method="GET" action="/savings_goal#whatif" class="ins-form">
+                <input type="hidden" name="whatif" value="1">
+                <div class="field"><label>{{ t('whatif_income') }} ({{ currency_symbol }})</label><input class="ins-input" type="number" step="0.01" min="0" name="income" value="{{ request.args.get('income', '') }}"></div>
+                <div class="field"><label>{{ t('whatif_cut') }} ({{ currency_symbol }})</label><input class="ins-input" type="number" step="0.01" min="0" name="cut" value="{{ request.args.get('cut', '') }}"></div>
+                <div class="field"><label>{{ t('whatif_extra') }} ({{ currency_symbol }})</label><input class="ins-input" type="number" step="0.01" min="0" name="extra" value="{{ request.args.get('extra', '') }}"></div>
+                <div class="field"><label>{{ t('whatif_delay') }}</label>
+                    <select class="ins-input" name="delay">{% for n in [0,1,2,3] %}<option value="{{ n }}" {% if request.args.get('delay', '0') == n|string %}selected{% endif %}>{{ tf('whatif_months', n=n) }}</option>{% endfor %}</select></div>
+                <div class="field"><label>{{ t('whatif_horizon') }}</label>
+                    <select class="ins-input" name="horizon">{% for n in [3,6,12,24] %}<option value="{{ n }}" {% if request.args.get('horizon', '6') == n|string %}selected{% endif %}>{{ tf('whatif_months', n=n) }}</option>{% endfor %}</select></div>
+                <div><button class="ins-btn" type="submit">{{ t('whatif_run') }}</button></div>
+            </form>
+            {% if whatif %}
+            <p class="ins-note">{{ t('whatif_based_on') }} {{ money(whatif.start_balance) }} &middot; {{ money(whatif.monthly_spend) }}</p>
+            {% for w in whatif.warn_texts %}<p class="ins-warn">{{ w }}</p>{% endfor %}
+            <div class="ins-scroll"><table class="ins-table">
+                <tr><th></th>{% for col in whatif.columns %}<th class="num">{{ t('whatif_col_' ~ col.key) }}</th>{% endfor %}</tr>
+                <tr><td>{{ tf('whatif_end_balance', n=whatif.horizon) }}</td>{% for col in whatif.columns %}<td class="num"><b>{{ money(col.end_balance) }}</b></td>{% endfor %}</tr>
+                <tr><td>{{ t('whatif_vs_base') }}</td>{% for col in whatif.columns %}<td class="num {{ 'ins-down' if col.diff_vs_base > 0 else ('ins-up' if col.diff_vs_base < 0 else '') }}">{{ '-' if col.key == 'base' else smoney(col.diff_vs_base) }}</td>{% endfor %}</tr>
+                <tr><td>{{ t('whatif_surplus') }}</td>{% for col in whatif.columns %}<td class="num">{{ smoney(col.monthly_surplus) }}</td>{% endfor %}</tr>
+                <tr><td>{{ t('whatif_lowest') }}</td>{% for col in whatif.columns %}<td class="num {{ 'ins-bad' if col.lowest < 0 else '' }}">{{ money(col.lowest) }} <small>({{ tf('whatif_month_n', n=col.lowest_month) }})</small>{% if col.negative_month %}<br><span class="ins-bad">{{ tf('whatif_negative_in', n=col.negative_month) }}</span>{% endif %}</td>{% endfor %}</tr>
+                {% for i in range(whatif.columns[0].goals|length) %}
+                <tr><td>{{ tf('whatif_goal_row', name=whatif.columns[0].goals[i].name) }}</td>
+                    {% for col in whatif.columns %}{% set g = col.goals[i] %}
+                    <td class="num">{% if g.eta is none %}<span class="ins-warn">{{ t('whatif_never') }}</span>{% elif g.eta == 0 %}&#10003;{% else %}{{ tf('whatif_months', n=g.eta) }}{% if g.delta %} <small class="{{ 'ins-up' if g.delta > 0 else 'ins-down' }}">({{ tf('whatif_delta_later', n=g.delta) if g.delta > 0 else tf('whatif_delta_earlier', n=-g.delta) }})</small>{% endif %}{% endif %}</td>
+                    {% endfor %}</tr>
+                {% endfor %}
+            </table></div>
+            {% endif %}
         </div>
 
         <!-- BACK BUTTON -->
