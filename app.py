@@ -2244,26 +2244,18 @@ def dashboard():
 
     total_savings = total_balance
 
-    categories = [
-    expense.category for expense in expenses
-    ]
-
-    amounts = [
-        expense.amount for expense in expenses
-    ]
+    chart_data = build_chart_data(expenses, request.args.get("month"))
 
     return render_template(
         "dashboard.html",
         user=user,
-        expenses=expenses,
         total_expense=total_expense,
         total_balance=total_balance,
         total_savings=total_savings,
         username=session["username"],
-        categories=categories,
-        amounts=amounts,
         balance=current_balance,
-        budget=remaining_budget
+        budget=remaining_budget,
+        **chart_data
     )
 
 
@@ -2828,14 +2820,8 @@ def analytics_menu():
         "analytics_menu.html"
     )
 
-@app.route("/expense_charts")
-def expense_charts():
-    if "user_id" not in session:
-        return redirect("/")
-
-    expenses = Expense.query.filter_by(
-        user_id=session["user_id"]
-    ).all()
+def build_chart_data(expenses, requested_month):
+    """Monthly trend + category totals for the dashboard charts."""
 
     # ---------------------------------------------------------
     # CHART DATA
@@ -2884,7 +2870,7 @@ def expense_charts():
 
     # Default to the latest month so a large history does not
     # immediately produce an unreadable category chart.
-    requested_month = request.args.get("month", "").strip()
+    requested_month = (requested_month or "").strip()
 
     if requested_month == "all":
         selected_month = "all"
@@ -2950,23 +2936,24 @@ def expense_charts():
         except ValueError:
             month_labels.append(month)
 
-    return render_template(
-        "expense_charts.html",
-
-        # Existing variable names are preserved so the
-        # template/backend functionality remains compatible.
+    return dict(
         categories=categories,
         amounts=amounts,
-
-        # New visualization data.
         months=months,
         month_labels=month_labels,
         monthly_amounts=monthly_amounts,
         available_months=available_months,
         selected_month=selected_month,
         selected_total=selected_total,
-        selected_transaction_count=selected_transaction_count
+        selected_transaction_count=selected_transaction_count,
     )
+
+
+# Charts now live on the dashboard. This keeps old bookmarks/links working.
+@app.route("/expense_charts")
+@login_required
+def expense_charts():
+    return redirect(url_for("dashboard", month=request.args.get("month")))
 
 
 @app.route("/expense_statistics")

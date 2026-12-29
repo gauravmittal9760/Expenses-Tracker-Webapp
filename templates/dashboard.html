@@ -530,117 +530,191 @@
 
         }
 
-        .recent-card {
+        /* ---------- DASHBOARD CHARTS ---------- */
 
-            background:
-                rgba(15,23,42,0.85);
+        #charts { margin-top:42px; scroll-margin-top:20px; }
 
-            border:
-                1px solid rgba(255,255,255,0.08);
-
-            border-radius:30px;
-
-            padding:35px;
-
-            margin-top:42px;
-
-            backdrop-filter:blur(16px);
-
-            box-shadow:
-                0 18px 40px rgba(0,0,0,0.32);
-
-            position:relative;
-
-            overflow:hidden;
-
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
         }
 
-        .recent-card::before{
-
-            content:"";
-
-            position:absolute;
-
-            width:400px;
-            height:400px;
-
-            background:
-            radial-gradient(circle,#8b5cf622,transparent 70%);
-
-            top:-180px;
-            right:-150px;
-        }
-
-        .recent-title {
-
-            font-size:30px;
-
-            font-weight:900;
-
-            margin-bottom:28px;
-
-            position:relative;
-            z-index:2;
-        }
-
-        .table {
-
-            border-radius:22px;
-
-            overflow:hidden;
-
-            backdrop-filter:blur(10px);
-        }
-
-        .table thead {
-
+        .stat {
+            min-height: 128px;
+            padding: 22px;
+            border: 1px solid rgba(148,163,184,.11);
+            border-radius: 22px;
             background:
                 linear-gradient(
-                    90deg,
-                    #1d4ed8,
-                    #7c3aed
+                    145deg,
+                    rgba(30,41,59,.82),
+                    rgba(15,23,42,.72)
                 );
-
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.025);
         }
 
-        .table th {
-
-            border:none !important;
-
-            padding:18px;
-
-            font-size:15px;
-
-            text-transform:uppercase;
-
-            letter-spacing:0.8px;
+        .stat-icon {
+            font-size: 21px;
+            margin-bottom: 13px;
         }
 
-        .table td {
-
-            padding:18px;
-
-            vertical-align:middle;
-
-            border-color:
-                rgba(255,255,255,0.05) !important;
-
-            font-weight:600;
+        .stat-label {
+            margin: 0 0 7px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .table tbody tr {
-
-            transition:0.3s;
-
+        .stat-value {
+            margin: 0;
+            color: #f8fafc;
+            font-size: 28px;
+            font-weight: 850;
         }
 
-        .table tbody tr:hover {
+        .blue {
+            color: #60a5fa;
+        }
 
+        .green {
+            color: #4ade80;
+        }
+
+        .purple {
+            color: #c084fc;
+        }
+
+        .control-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+            padding: 18px 20px;
+            border: 1px solid rgba(96,165,250,.13);
+            border-radius: 20px;
             background:
-                rgba(255,255,255,0.06);
+                rgba(30,41,59,.58);
+        }
 
-            transform:scale(1.01);
+        .control-title {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 800;
+        }
 
+        .control-title i {
+            color: #60a5fa;
+            font-size: 18px;
+        }
+
+        .month-select {
+            min-width: 220px;
+            padding: 11px 42px 11px 14px;
+            border: 1px solid rgba(148,163,184,.18);
+            border-radius: 12px;
+            outline: none;
+            color: #e2e8f0;
+            background-color: #0f172a;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .month-select:focus {
+            border-color: rgba(96,165,250,.55);
+            box-shadow: 0 0 0 3px rgba(59,130,246,.10);
+        }
+
+        .chart-card {
+            margin-bottom: 22px;
+            padding: 25px;
+            border: 1px solid rgba(148,163,184,.11);
+            border-radius: 24px;
+            background:
+                rgba(30,41,59,.56);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.025);
+        }
+
+        .chart-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 22px;
+        }
+
+        .chart-heading i {
+            color: #60a5fa;
+            font-size: 23px;
+        }
+
+        .chart-heading h2 {
+            margin: 0;
+            color: #f8fafc;
+            font-size: 21px;
+            font-weight: 850;
+        }
+
+        .chart-heading p {
+            margin: 3px 0 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .chart-box {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+            gap: 22px;
+        }
+
+        .category-grid .chart-card {
+            margin-bottom: 0;
+        }
+
+        .category-chart-box {
+            height: 390px;
+        }
+
+        .empty {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .empty i {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 42px;
+            color: #475569;
+        }
+
+        @media (max-width: 1200px) {
+            .category-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .stats { grid-template-columns: 1fr; }
+            .control-panel { flex-direction: column; align-items: stretch; }
+            .month-select { width: 100%; min-width: 0; }
+            .chart-card { padding: 18px; }
+            .chart-box, .category-chart-box { height: 330px; }
         }
 
         .modal-content {
@@ -1059,65 +1133,274 @@
 
             </div>
 
-            <!-- RECENT EXPENSES -->
+            <!-- CHARTS -->
 
-            <div class="recent-card">
+            <div id="charts">
 
-                <div class="recent-title">
+                <!-- STATS -->
 
-                    {{ t('recent_expenses') }}
+                <div class="stats">
+
+                    <div class="stat">
+
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+
+                        <p class="stat-label">
+                            {{ t('selected_period') }}
+                        </p>
+
+                        <p class="stat-value">
+                            {% if selected_month == "all" %}
+                                {{ t('all_time') }}
+                            {% elif selected_month %}
+                                {{ selected_month }}
+                            {% else %}
+                                No Data
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+
+                    <div class="stat">
+
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                        </div>
+
+                        <p class="stat-label">
+                            {{ t('period_expense') }}
+                        </p>
+
+                        <p class="stat-value">
+                            {{ currency_symbol }}{{ "%.2f"|format(selected_total | conv) }}
+                        </p>
+
+                    </div>
+
+
+                    <div class="stat">
+
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+
+                        <p class="stat-label">
+                            {{ t('transactions') }}
+                        </p>
+
+                        <p class="stat-value">
+                            {{ selected_transaction_count }}
+                        </p>
+
+                    </div>
 
                 </div>
 
-                <div class="table-responsive">
 
-                    <table class="table table-dark align-middle">
+                <!-- MONTH SELECTOR -->
 
-                        <thead>
+                <div class="control-panel">
 
-                            <tr>
+                    <div class="control-title">
 
-                                <th>
-                                    {{ t('category') }}
-                                </th>
+                        <i class="fa-solid fa-calendar-week"></i>
 
-                                <th>
-                                    {{ t('amount') }}
-                                </th>
+                        <span>
+                            {{ t('view_category_charts_for') }}
+                        </span>
 
-                                <th>
-                                    {{ t('date') }}
-                                </th>
+                    </div>
 
-                            </tr>
 
-                        </thead>
+                    <select
+                        id="monthSelector"
+                        class="month-select"
+                    >
 
-                        <tbody>
+                        {% if available_months %}
 
-                            {% for expense in expenses %}
+                            {% for month in available_months %}
 
-                            <tr>
-
-                                <td>
-                                    {{ expense.category }}
-                                </td>
-
-                                <td>
-                                    {{ currency_symbol }}{{ expense.amount | conv }}
-                                </td>
-
-                                <td>
-                                    {{ expense.date }}
-                                </td>
-
-                            </tr>
+                                <option
+                                    value="{{ month }}"
+                                    {% if selected_month == month %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ month }}
+                                </option>
 
                             {% endfor %}
 
-                        </tbody>
+                        {% endif %}
 
-                    </table>
+                        <option
+                            value="all"
+                            {% if selected_month == "all" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ t('all_time') }}
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- MONTHLY TREND -->
+
+                <div class="chart-card">
+
+                    <div class="chart-heading">
+
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+
+                        <div>
+
+                            <h2>
+                                {{ t('monthly_spending_trend') }}
+                            </h2>
+
+                            <p>
+                                {{ t('one_value_per_month_not_one_bar_per_tran') }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% if months %}
+
+                        <div class="chart-box">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+
+                    {% else %}
+
+                        <div class="empty">
+
+                            <div>
+                                <i class="fa-solid fa-chart-column"></i>
+
+                                <div>
+                                    {{ t('no_expense_data_available_yet') }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- CATEGORY CHARTS -->
+
+                <div class="category-grid">
+
+
+                    <!-- DOUGHNUT -->
+
+                    <div class="chart-card">
+
+                        <div class="chart-heading">
+
+                            <i class="fa-solid fa-chart-pie"></i>
+
+                            <div>
+
+                                <h2>
+                                    {{ t('category_distribution') }}
+                                </h2>
+
+                                <p>
+                                    {{ t('spending_share_for_the_selected_period') }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        {% if categories %}
+
+                            <div class="chart-box category-chart-box">
+
+                                <canvas id="pieChart"></canvas>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="empty">
+
+                                <div>
+
+                                    <i class="fa-solid fa-chart-pie"></i>
+
+                                    {{ t('no_category_data_for_this_period') }}
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- BAR -->
+
+                    <div class="chart-card">
+
+                        <div class="chart-heading">
+
+                            <i class="fa-solid fa-chart-column"></i>
+
+                            <div>
+
+                                <h2>
+                                    {{ t('category_comparison') }}
+                                </h2>
+
+                                <p>
+                                    {{ t('compare_category_totals_without_transact') }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        {% if categories %}
+
+                            <div class="chart-box category-chart-box">
+
+                                <canvas id="barChart"></canvas>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="empty">
+
+                                <div>
+
+                                    <i class="fa-solid fa-chart-column"></i>
+
+                                    {{ t('no_category_data_for_this_period') }}
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
 
                 </div>
 
@@ -1253,47 +1536,6 @@ function confirmLogout() {
 
 }
 
-/* IMAGE ZOOM */
-
-const zoomImage = document.getElementById("zoomableImage");
-
-let scale = 1;
-
-zoomImage.addEventListener("wheel", function(e){
-
-    e.preventDefault();
-
-    if(e.deltaY < 0){
-
-        scale += 0.1;
-
-    } else {
-
-        scale -= 0.1;
-
-    }
-
-    if(scale < 1){
-
-        scale = 1;
-    }
-
-    if(scale > 4){
-
-        scale = 4;
-    }
-
-    zoomImage.style.transform = `scale(${scale})`;
-
-});
-
-zoomImage.addEventListener("dblclick", function(){
-
-    scale = 1;
-
-    zoomImage.style.transform = "scale(1)";
-});
-
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -1323,6 +1565,454 @@ zoomImage.addEventListener("click", () => {
     }
 
 });
+
+</script>
+
+<!-- CHARTS JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+(function () {
+
+        const CURRENCY_SYMBOL = {{ currency_symbol | tojson }};
+        const categories = {{ categories | tojson }};
+        const amounts = {{ amounts | map('conv') | list | tojson }};
+
+        const months = {{ month_labels | tojson }};
+        const monthlyAmounts = {{ monthly_amounts | map('conv') | list | tojson }};
+
+
+        /* =====================================================
+           COLORS
+        ===================================================== */
+
+        const palette = [
+            "#3b82f6",
+            "#8b5cf6",
+            "#14b8a6",
+            "#f59e0b",
+            "#ef4444",
+            "#f97316",
+            "#a855f7",
+            "#22c55e",
+            "#06b6d4",
+            "#eab308",
+            "#ec4899",
+            "#6366f1"
+        ];
+
+
+        /* =====================================================
+           COMMON CHART SETTINGS
+        ===================================================== */
+
+        Chart.defaults.color = "#cbd5e1";
+
+        Chart.defaults.font.family =
+            'Inter, "Segoe UI", Arial, sans-serif';
+
+
+        /* =====================================================
+           MONTHLY SPENDING TREND
+        ===================================================== */
+
+        const monthlyCanvas =
+            document.getElementById("monthlyChart");
+
+        if (monthlyCanvas) {
+
+            new Chart(
+                monthlyCanvas,
+                {
+                    type: "bar",
+
+                    data: {
+
+                        labels: months,
+
+                        datasets: [{
+
+                            label: "Monthly Expense",
+
+                            data: monthlyAmounts,
+
+                            backgroundColor:
+                                "rgba(59,130,246,.78)",
+
+                            borderColor:
+                                "#60a5fa",
+
+                            borderWidth: 1,
+
+                            borderRadius: 10,
+
+                            maxBarThickness: 58
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+
+                                callbacks: {
+
+                                    label: function(context) {
+
+                                        return " " + CURRENCY_SYMBOL +
+                                            Number(
+                                                context.raw
+                                            ).toLocaleString(
+                                                "en-IN",
+                                                {
+                                                    maximumFractionDigits: 2
+                                                }
+                                            );
+
+                                    }
+
+                                }
+
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                ticks: {
+                                    color: "#94a3b8"
+                                },
+
+                                grid: {
+                                    display: false
+                                }
+
+                            },
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+
+                                    color: "#94a3b8",
+
+                                    callback: function(value) {
+
+                                        return CURRENCY_SYMBOL +
+                                            Number(value)
+                                                .toLocaleString(
+                                                    "en-IN"
+                                                );
+
+                                    }
+
+                                },
+
+                                grid: {
+                                    color:
+                                        "rgba(148,163,184,.08)"
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           CATEGORY DOUGHNUT
+        ===================================================== */
+
+        const pieCanvas =
+            document.getElementById("pieChart");
+
+        if (pieCanvas && categories.length) {
+
+            new Chart(
+                pieCanvas,
+                {
+
+                    type: "doughnut",
+
+                    data: {
+
+                        labels: categories,
+
+                        datasets: [{
+
+                            data: amounts,
+
+                            backgroundColor: categories.map(
+                                (_, index) =>
+                                    palette[
+                                        index %
+                                        palette.length
+                                    ]
+                            ),
+
+                            borderColor:
+                                "#1e293b",
+
+                            borderWidth: 3,
+
+                            hoverOffset: 8
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        cutout: "62%",
+
+                        plugins: {
+
+                            legend: {
+
+                                position: "bottom",
+
+                                labels: {
+
+                                    color: "#cbd5e1",
+
+                                    padding: 15,
+
+                                    usePointStyle: true,
+
+                                    pointStyle: "circle"
+
+                                }
+
+                            },
+
+                            tooltip: {
+
+                                callbacks: {
+
+                                    label: function(context) {
+
+                                        const value =
+                                            Number(
+                                                context.raw
+                                            );
+
+                                        return " " +
+                                            context.label +
+                                            ": " + CURRENCY_SYMBOL +
+                                            value.toLocaleString(
+                                                "en-IN",
+                                                {
+                                                    maximumFractionDigits: 2
+                                                }
+                                            );
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           CATEGORY COMPARISON
+        ===================================================== */
+
+        const barCanvas =
+            document.getElementById("barChart");
+
+        if (barCanvas && categories.length) {
+
+            new Chart(
+                barCanvas,
+                {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: categories,
+
+                        datasets: [{
+
+                            label: "Expense",
+
+                            data: amounts,
+
+                            backgroundColor:
+                                categories.map(
+                                    (_, index) =>
+                                        palette[
+                                            index %
+                                            palette.length
+                                        ]
+                                ),
+
+                            borderRadius: 8,
+
+                            borderSkipped: false
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        indexAxis: "y",
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+
+                                callbacks: {
+
+                                    label: function(context) {
+
+                                        return " " + CURRENCY_SYMBOL +
+                                            Number(
+                                                context.raw
+                                            ).toLocaleString(
+                                                "en-IN",
+                                                {
+                                                    maximumFractionDigits: 2
+                                                }
+                                            );
+
+                                    }
+
+                                }
+
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+
+                                    color: "#94a3b8",
+
+                                    callback: function(value) {
+
+                                        return CURRENCY_SYMBOL +
+                                            Number(value)
+                                                .toLocaleString(
+                                                    "en-IN"
+                                                );
+
+                                    }
+
+                                },
+
+                                grid: {
+
+                                    color:
+                                        "rgba(148,163,184,.08)"
+
+                                }
+
+                            },
+
+                            y: {
+
+                                ticks: {
+
+                                    color: "#cbd5e1",
+
+                                    font: {
+                                        weight: "600"
+                                    }
+
+                                },
+
+                                grid: {
+                                    display: false
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           MONTH SELECTOR
+        ===================================================== */
+
+        const monthSelector =
+            document.getElementById("monthSelector");
+
+        if (monthSelector) {
+
+            monthSelector.addEventListener(
+                "change",
+                function() {
+
+                    const month = this.value;
+
+                    window.location.href =
+                        "/dashboard?month=" +
+                        encodeURIComponent(month) +
+                        "#charts";
+
+                }
+            );
+
+        }
+
+})();
 
 </script>
 
