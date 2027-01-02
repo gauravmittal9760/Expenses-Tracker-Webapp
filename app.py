@@ -2246,6 +2246,19 @@ def dashboard():
 
     chart_data = build_chart_data(expenses, request.args.get("month"))
 
+    period = chart_data["selected_month"]
+    period_amounts = [
+        e.amount for e in expenses
+        if period == "all" or str(e.date)[:7] == period
+    ]
+    chart_data["highest_amount"] = max(period_amounts, default=0)
+    chart_data["average_amount"] = (
+        sum(period_amounts) / len(period_amounts) if period_amounts else 0
+    )
+    chart_data["recent"] = sorted(
+        expenses, key=lambda e: (e.date, e.id), reverse=True
+    )[:5]
+
     return render_template(
         "dashboard.html",
         user=user,
